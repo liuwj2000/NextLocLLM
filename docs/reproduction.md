@@ -29,7 +29,7 @@ Activate it with `source .venv/bin/activate` on Linux or `.\.venv\Scripts\Activa
 | Arrays, grids and metrics | `numpy`, `pandas`, `scipy`, `matplotlib` |
 | LibCity pipeline imports | `ray` with Tune support, including the `ray.tune.suggest` import paths used in the source |
 
-The repository has no version lock. Check that the environment supports the exact imports in [the training pipeline](https://github.com/liuwj2000/NexelocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/pipeline/pipeline_NextlocLLM.py#L1-L33). In particular, importing the entry point can fail on a Ray installation without `ray.tune.suggest`, even when no tuning job is requested.
+The repository has no version lock. Check that the environment supports the exact imports in [the training pipeline](https://github.com/liuwj2000/NextLocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/pipeline/pipeline_NextlocLLM.py#L1-L33). In particular, importing the entry point can fail on a Ray installation without `ray.tune.suggest`, even when no tuning job is requested.
 
 After installing compatible packages, check the environment before launching training.
 
@@ -44,9 +44,9 @@ The second command imports the pipeline before it parses `--help`. The launcher 
 
 The following points affect whether a run starts and which weights are evaluated.
 
-1. **Resolve the legacy dataset configuration.** The [training entry](https://github.com/liuwj2000/NexelocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/pipeline/pipeline_NextlocLLM.py#L221-L229) and [test entry](https://github.com/liuwj2000/NexelocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/pipeline/pipeline_NextlocLLM.py#L451-L459) pass `METR_LA` as a dataset identifier to LibCity. The [parser](https://github.com/liuwj2000/NexelocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/config/config_parser.py#L102-L129) consequently opens `./raw_data/METR_LA/config.json`. This file is absent. Restore the matching configuration from the original environment or resolve that dependency in a local implementation before launching. The actual trajectory loaders are selected by the city JSON files.
+1. **Resolve the legacy dataset configuration.** The [training entry](https://github.com/liuwj2000/NextLocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/pipeline/pipeline_NextlocLLM.py#L221-L229) and [test entry](https://github.com/liuwj2000/NextLocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/pipeline/pipeline_NextlocLLM.py#L451-L459) pass `METR_LA` as a dataset identifier to LibCity. The [parser](https://github.com/liuwj2000/NextLocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/config/config_parser.py#L102-L129) consequently opens `./raw_data/METR_LA/config.json`. This file is absent. Restore the matching configuration from the original environment or resolve that dependency in a local implementation before launching. The actual trajectory loaders are selected by the city JSON files.
 2. **Prepare the city inputs.** Run the [file check](data_processing.md#check-the-local-files). Both loaders construct train, validation and test datasets, even in evaluation mode. A city with only test files will fail in the current loader. The test protocol uses only the held-out target split for scoring.
-3. **Align checkpoint selection and loading.** The [training block](https://github.com/liuwj2000/NexelocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/pipeline/pipeline_NextlocLLM.py#L401-L421) writes a PyTorch state dictionary to `./NextlocLLM/save_file/NextlocLLM.pth`. Its current comparison selects a **lower** validation Hit@10. For selection by this metric, keep the highest validation Hit@10. The [test routine](https://github.com/liuwj2000/NexelocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/pipeline/pipeline_NextlocLLM.py#L537-L556) calls `accelerator.load_state` on `--save_dir` and expects an Accelerate state directory. A standalone `.pth` file cannot be passed directly as that directory. Use a matching save/load pair and confirm the checkpoint identity before reporting scores.
+3. **Align checkpoint selection and loading.** The [training block](https://github.com/liuwj2000/NextLocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/pipeline/pipeline_NextlocLLM.py#L401-L421) writes a PyTorch state dictionary to `./NextlocLLM/save_file/NextlocLLM.pth`. Its current comparison selects a **lower** validation Hit@10. For selection by this metric, keep the highest validation Hit@10. The [test routine](https://github.com/liuwj2000/NextLocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/pipeline/pipeline_NextlocLLM.py#L537-L556) calls `accelerator.load_state` on `--save_dir` and expects an Accelerate state directory. A standalone `.pth` file cannot be passed directly as that directory. Use a matching save/load pair and confirm the checkpoint identity before reporting scores.
 4. **Preserve the run settings.** Save the exact input version, grid order, feature switches, base model revision, package versions, seed, device count and selected epoch. The last training epoch and the selected checkpoint can differ.
 
 ## Supervised prediction in Xi'an
@@ -64,7 +64,7 @@ The [Xi'an configuration](../user_config/xian.json) selects `XianNextlocLLMDatas
 | `--if_dur_emb`, `--if_dur_loss` | 1, 0 | Include duration as an input without adding a duration loss |
 | `--seed` | 0 | Entry-point default |
 
-The [optimizer and accelerator setup](https://github.com/liuwj2000/NexelocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/pipeline/pipeline_NextlocLLM.py#L296-L317) uses gradient accumulation over eight steps and Adam weight decay of 0.01. The published shell example redirects output to `Xian_7.log`. Preserve any previous file with that name before running it.
+The [optimizer and accelerator setup](https://github.com/liuwj2000/NextLocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/pipeline/pipeline_NextlocLLM.py#L296-L317) uses gradient accumulation over eight steps and Adam weight decay of 0.01. The published shell example redirects output to `Xian_7.log`. Preserve any previous file with that name before running it.
 
 After satisfying the prerequisites, the repository's training launch is
 
@@ -83,7 +83,7 @@ accelerate launch --gpu_ids all --mixed_precision bf16 --num_processes 8 \
   --if_train 1 --save_dir acce_file/Xian_3
 ```
 
-Check that the log identifies the Xi'an loader and the Xi'an grid. The training loop evaluates several partitions during each epoch. Use only validation scores to select weights. Reload the selected weights for the final Xi'an test result. The [final test call](https://github.com/liuwj2000/NexelocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/pipeline/pipeline_NextlocLLM.py#L441-L447) uses the model currently in memory.
+Check that the log identifies the Xi'an loader and the Xi'an grid. The training loop evaluates several partitions during each epoch. Use only validation scores to select weights. Reload the selected weights for the final Xi'an test result. The [final test call](https://github.com/liuwj2000/NextLocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/pipeline/pipeline_NextlocLLM.py#L441-L447) uses the model currently in memory.
 
 ## Zero-shot transfer from Xi'an to Chengdu
 
@@ -104,7 +104,7 @@ Verify both the source checkpoint and the target grid in the run record. To eval
 
 ## Evaluation checks
 
-The [coordinate evaluator](https://github.com/liuwj2000/NexelocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/pipeline/pipeline_NextlocLLM.py#L159-L219) returns Hit@1, Hit@5, Hit@10 and mean projected distance. A valid ranking satisfies `0 <= Hit@1 <= Hit@5 <= Hit@10 <= 1`. Verify that each target index refers to a row of the active city's CSV and that the candidate grid has at least 20 rows, since the routine also queries 20 neighbours.
+The [coordinate evaluator](https://github.com/liuwj2000/NextLocLLM/blob/c6ea0efae745e46c5934aae96cd980999f57d325/libcity/pipeline/pipeline_NextlocLLM.py#L159-L219) returns Hit@1, Hit@5, Hit@10 and mean projected distance. A valid ranking satisfies `0 <= Hit@1 <= Hit@5 <= Hit@10 <= 1`. Verify that each target index refers to a row of the active city's CSV and that the candidate grid has at least 20 rows, since the routine also queries 20 neighbours.
 
 The evaluation loop accumulates local hits, sample counts and summed distances. It does not explicitly gather all processes' values. For distributed evaluation, combine per-sample outcomes across processes, remove any repeated examples introduced by distributed padding and divide by the number of unique evaluated examples. A main-process log alone does not establish the global score.
 

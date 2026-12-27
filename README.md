@@ -18,11 +18,11 @@ The repository contains the model, two city loaders, training and evaluation rou
 
 ## Try location retrieval on CPU
 
-Clone the repository and start Python from its root. The GitHub address retains the original repository spelling.
+Clone the repository and start Python from its root.
 
 ```sh
-git clone https://github.com/liuwj2000/NexelocLLM.git
-cd NexelocLLM
+git clone https://github.com/liuwj2000/NextLocLLM.git
+cd NextLocLLM
 python
 ```
 

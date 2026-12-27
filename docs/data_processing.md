@@ -67,7 +67,7 @@ Run from the repository root. The default data directory is a **sibling** of the
 
 ```text
 workspace/
-├── NexelocLLM/
+├── NextLocLLM/
 │   ├── libcity/
 │   └── user_config/
 └── data/gridize_notebooks/
